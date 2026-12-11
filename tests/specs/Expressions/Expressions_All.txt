@@ -1,0 +1,144 @@
+== should space operators ==
+auto a=b+c*d-e/f%g;
+auto b=x<<2|y>>>1&z^w;
+auto c=a&&b||!c;
+auto d=x is null||y !is null||z in aa||w !in aa;
+auto e=a^^2;
+auto f=-x+ +y- -z;
+auto g=~a~b;
+auto h=a?b:c;
+void f(){x+=1;y~=z;w>>>=2;}
+
+[expect]
+auto a = b + c * d - e / f % g;
+auto b = x << 2 | y >>> 1 & z ^ w;
+auto c = a && b || !c;
+auto d = x is null || y !is null || z in aa || w !in aa;
+auto e = a ^^ 2;
+auto f = -x + +y - -z;
+auto g = ~a ~ b;
+auto h = a ? b : c;
+void f()
+{
+    x += 1;
+    y ~= z;
+    w >>>= 2;
+}
+
+== should format unary and postfix operators ==
+auto a=*p;
+auto b=&x;
+auto c=i++ + ++j;
+auto d=!a;
+auto e=cast(int)x;
+auto f=cast(const)y;
+auto g=cast(const shared)z;
+auto h=cast()w;
+
+[expect]
+auto a = *p;
+auto b = &x;
+auto c = i++ + ++j;
+auto d = !a;
+auto e = cast(int) x;
+auto f = cast(const) y;
+auto g = cast(const shared) z;
+auto h = cast() w;
+
+== should format calls, indexes and slices ==
+auto a=f(1,2)(3);
+auto b=arr[0][1];
+auto c=arr[1..$-1];
+auto d=arr[];
+auto e=obj.method!int(x).field;
+auto f=to!string(x);
+auto g=foo!(int,"x")(y);
+auto h=f(name:1,other:2);
+auto i=.globalName;
+auto j=atomicOp!"+="(x,1);
+
+[expect]
+auto a = f(1, 2)(3);
+auto b = arr[0][1];
+auto c = arr[1 .. $ - 1];
+auto d = arr[];
+auto e = obj.method!int(x).field;
+auto f = to!string(x);
+auto g = foo!(int, "x")(y);
+auto h = f(name: 1, other: 2);
+auto i = .globalName;
+auto j = atomicOp!"+="(x, 1);
+
+== should format lambdas and function literals ==
+auto a=x=>x*2;
+auto b=(x,y)=>x+y;
+auto c=(int x){return x;};
+auto d=function int(int x){return x;};
+auto e=delegate(){run();};
+auto f={return 1;};
+auto g=() @trusted { return 1; }();
+auto h=arr.map!(x=>x*x).filter!((x){return x>2;});
+
+[expect]
+auto a = x => x * 2;
+auto b = (x, y) => x + y;
+auto c = (int x) { return x; };
+auto d = function int(int x) { return x; };
+auto e = delegate() { run(); };
+auto f = { return 1; };
+auto g = () @trusted { return 1; }();
+auto h = arr.map!(x => x * x).filter!((x) { return x > 2; });
+
+== should format special expressions ==
+auto a=typeof(x).sizeof;
+auto b=typeid(int);
+auto c=is(T==int);
+auto d=is(T U:U[],U);
+auto e=__traits(compiles,x+1);
+auto f=new int[](10);
+auto g=new Foo(1,2);
+auto h=new class Base{override void run(){}};
+auto i=assert(0);
+auto j=mixin("1+2");
+auto k=int.max;
+auto l=immutable S(1);
+auto m=[1:"a",2:"b"];
+auto n="a" "b";
+auto o=q{int x;};
+auto p=__FILE__;
+auto q=import("file.txt");
+auto r=(int).sizeof;
+
+[expect]
+auto a = typeof(x).sizeof;
+auto b = typeid(int);
+auto c = is(T == int);
+auto d = is(T U : U[], U);
+auto e = __traits(compiles, x + 1);
+auto f = new int[](10);
+auto g = new Foo(1, 2);
+auto h = new class Base {
+    override void run()
+    {
+    }
+};
+auto i = assert(0);
+auto j = mixin("1+2");
+auto k = int.max;
+auto l = immutable S(1);
+auto m = [1: "a", 2: "b"];
+auto n = "a" "b";
+auto o = q{int x;};
+auto p = __FILE__;
+auto q = import("file.txt");
+auto r = (int).sizeof;
+
+== should wrap long expressions ==
+auto result = someFunction(firstArgument, secondArgument, thirdArgument, fourthArgument, fifthArgument, sixth);
+if (firstCondition && secondCondition && thirdCondition && fourthCondition && fifthCondition && sixthCondition)
+    run();
+
+[expect]
+auto result = someFunction(firstArgument, secondArgument, thirdArgument, fourthArgument, fifthArgument, sixth);
+if (firstCondition && secondCondition && thirdCondition && fourthCondition && fifthCondition && sixthCondition)
+    run();

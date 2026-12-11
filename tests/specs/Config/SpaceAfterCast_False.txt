@@ -1,0 +1,6 @@
+~~ spaceAfterCast: false ~~
+== should not put a space after a cast ==
+auto x = cast(int) y;
+
+[expect]
+auto x = cast(int)y;

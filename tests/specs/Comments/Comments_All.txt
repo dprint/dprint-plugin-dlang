@@ -1,0 +1,113 @@
+== should keep comments ==
+/// Doc comment.
+int x; // trailing
+/* block */ int y;
+/++ nesting /+ inner +/ +/
+int z;
+
+[expect]
+/// Doc comment.
+int x; // trailing
+/* block */ int y;
+/++ nesting /+ inner +/ +/
+int z;
+
+== should keep comments in blocks ==
+void f()
+{
+    // first
+    a(); // after a
+
+    /* before b */
+    b();
+    // last
+}
+
+[expect]
+void f()
+{
+    // first
+    a(); // after a
+
+    /* before b */
+    b();
+    // last
+}
+
+== should reindent multi-line block comments ==
+void f()
+{
+        /**
+         * Doc.
+         */
+        a();
+}
+
+[expect]
+void f()
+{
+    /**
+     * Doc.
+     */
+    a();
+}
+
+== should keep inline block comments ==
+import core.sys.windows.windef /+: TRUE+/;
+void f() { g(/* a */ 1, 2 /* b */); }
+
+[expect]
+import core.sys.windows.windef /+: TRUE+/;
+void f()
+{
+    g(/* a */ 1, 2 /* b */);
+}
+
+== should keep at most one blank line ==
+int a;
+
+
+
+int b;
+void f()
+{
+
+    a();
+
+
+    b();
+
+}
+
+[expect]
+int a;
+
+int b;
+void f()
+{
+    a();
+
+    b();
+}
+
+== should leave declarations after dprint-ignore as they are ==
+// dprint-ignore
+int[]   table = [
+    1, 0,
+    0, 1 ];
+int   other;
+
+[expect]
+// dprint-ignore
+int[]   table = [
+    1, 0,
+    0, 1 ];
+int other;
+
+== should keep a line comment in an expression ==
+auto x = a // first
+    + b;
+
+[expect]
+auto x = a // first
+    + b;

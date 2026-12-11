@@ -1,0 +1,5 @@
+# dprint's wasm runtime (wasmtime) supports wasm simd, both when compiling plugins with Cranelift and when
+# interpreting them with Pulley. Cranelift doesn't vectorize loops itself, so let LLVM do it when building
+# the plugin. It made little difference on typical files here, and about 4% on table-heavy files
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

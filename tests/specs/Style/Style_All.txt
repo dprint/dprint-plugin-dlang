@@ -1,0 +1,76 @@
+== should break long conditions at the outermost operators first ==
+void f() {
+    if (rs.length > 1 && allSatisfy!(isInputRange, Ranges) && (rs.length == 2 || is(typeof(equal!pred(rs[1 .. $])) == bool)))
+        run();
+}
+
+[expect]
+void f()
+{
+    if (rs.length > 1 && allSatisfy!(isInputRange, Ranges)
+        && (rs.length == 2 || is(typeof(equal!pred(rs[1 .. $])) == bool)))
+        run();
+}
+
+== should break long concatenations before ~ ==
+void f() {
+    static assert(isSomeCondition!Range, "chunkBy expects either a binary predicate or " ~ "a unary predicate on range elements of type: " ~ ElementType!Range.stringof);
+}
+
+[expect]
+void f()
+{
+    static assert(isSomeCondition!Range, "chunkBy expects either a binary predicate or "
+        ~ "a unary predicate on range elements of type: " ~ ElementType!Range.stringof);
+}
+
+== should keep short one-line lambda bodies on one line ==
+auto a = adjoin!((a) { return counter++; }, (a) { return counter++; })(1);
+auto b = r.tee!((a) { i = a; }, No.pipeOnPop);
+auto c = () @trusted { return 1; }();
+
+[expect]
+auto a = adjoin!((a) { return counter++; }, (a) { return counter++; })(1);
+auto b = r.tee!((a) { i = a; }, No.pipeOnPop);
+auto c = () @trusted { return 1; }();
+
+== should expand lambda bodies that are long, multi-line or have statements with bodies ==
+auto a = (a) { auto someLongName = computeSomethingExpensive(a, b, c, d); return someLongName + anotherValue; };
+auto b = (a) {
+    return a;
+};
+auto c = (a) { if (a) return 1; return 2; };
+
+[expect]
+auto a = (a) {
+    auto someLongName = computeSomethingExpensive(a, b, c, d);
+    return someLongName + anotherValue;
+};
+auto b = (a) {
+    return a;
+};
+auto c = (a) {
+    if (a)
+        return 1;
+    return 2;
+};
+
+== should keep a blank line after a comment at the start of a block ==
+void f()
+{
+    // Make sure reference is propagated.
+
+    {
+        y();
+    }
+}
+
+[expect]
+void f()
+{
+    // Make sure reference is propagated.
+
+    {
+        y();
+    }
+}

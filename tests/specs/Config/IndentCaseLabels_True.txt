@@ -1,0 +1,18 @@
+~~ indentCaseLabels: true ~~
+== should indent case labels ==
+void f() { switch (x) { case 1: a(); break; case 2: .. case 4: b(); break; default: } }
+
+[expect]
+void f()
+{
+    switch (x)
+    {
+        case 1:
+            a();
+            break;
+        case 2: .. case 4:
+            b();
+            break;
+        default:
+    }
+}

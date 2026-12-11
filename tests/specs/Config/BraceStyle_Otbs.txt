@@ -1,0 +1,28 @@
+~~ braceStyle: otbs ~~
+== should put braces on the same line ==
+struct S { int x; }
+void f() {
+if (a) { b(); } else { c(); }
+try { a(); } catch (Exception e) { b(); }
+do { a(); } while (b);
+}
+
+[expect]
+struct S {
+    int x;
+}
+void f() {
+    if (a) {
+        b();
+    } else {
+        c();
+    }
+    try {
+        a();
+    } catch (Exception e) {
+        b();
+    }
+    do {
+        a();
+    } while (b);
+}

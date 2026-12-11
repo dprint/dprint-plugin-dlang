@@ -1,0 +1,31 @@
+== should leave a declaration it can't parse as it is and format the rest ==
+int   a;
+this is   not valid D;
+int   b;
+
+[expect]
+int a;
+this is   not valid D;
+int b;
+
+== should leave a statement it can't parse as it is ==
+void f()
+{
+    a(  );
+    what   is   this ?? ;
+    b(  );
+}
+
+[expect]
+void f()
+{
+    a();
+    what   is   this ?? ;
+    b();
+}
+
+== should leave a `!` at the end of the file as it is ==
+auto   x = a!
+
+[expect]
+auto   x = a!

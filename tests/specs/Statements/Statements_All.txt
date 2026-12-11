@@ -1,0 +1,292 @@
+== should format if statements ==
+void f(){
+if(a)b();
+if(a){b();}else{c();}
+if(a)b();else if(c)d();else e();
+if(auto x=get())use(x);
+if(const int y=get())use(y);
+}
+
+[expect]
+void f()
+{
+    if (a)
+        b();
+    if (a)
+    {
+        b();
+    }
+    else
+    {
+        c();
+    }
+    if (a)
+        b();
+    else if (c)
+        d();
+    else
+        e();
+    if (auto x = get())
+        use(x);
+    if (const int y = get())
+        use(y);
+}
+
+== should format loops ==
+void f(){
+while(running)step();
+do{step();}while(running);
+for(int i=0;i<10;i++){use(i);}
+for(;;){}
+foreach(i,x;xs)use(i,x);
+foreach(ref x;xs){x++;}
+foreach_reverse(i;0..10)use(i);
+}
+
+[expect]
+void f()
+{
+    while (running)
+        step();
+    do
+    {
+        step();
+    }
+    while (running);
+    for (int i = 0; i < 10; i++)
+    {
+        use(i);
+    }
+    for (;;)
+    {
+    }
+    foreach (i, x; xs)
+        use(i, x);
+    foreach (ref x; xs)
+    {
+        x++;
+    }
+    foreach_reverse (i; 0 .. 10)
+        use(i);
+}
+
+== should format switch statements ==
+void f(){
+switch(x){
+case 1:a();break;
+case 2,3:
+b();
+goto case;
+case 4:..case 6:c();break;
+default:d();
+}
+final switch(e){case E.a:break;}
+}
+
+[expect]
+void f()
+{
+    switch (x)
+    {
+    case 1:
+        a();
+        break;
+    case 2, 3:
+        b();
+        goto case;
+    case 4: .. case 6:
+        c();
+        break;
+    default:
+        d();
+    }
+    final switch (e)
+    {
+    case E.a:
+        break;
+    }
+}
+
+== should format jumps and labels ==
+void f(){
+outer:foreach(x;xs){foreach(y;ys){if(y)continue outer;break outer;}}
+return;
+goto end;
+end:
+throw new Exception("x");
+}
+
+[expect]
+void f()
+{
+    outer: foreach (x; xs)
+    {
+        foreach (y; ys)
+        {
+            if (y)
+                continue outer;
+            break outer;
+        }
+    }
+    return;
+    goto end;
+    end: throw new Exception("x");
+}
+
+== should format try, scope, with and synchronized ==
+void f(){
+try{a();}catch(Exception e){b();}catch(Error){c();}finally{d();}
+scope(exit)close();
+scope(failure){log();}
+with(s){x=1;}
+synchronized(m){a();}
+synchronized{b();}
+}
+
+[expect]
+void f()
+{
+    try
+    {
+        a();
+    }
+    catch (Exception e)
+    {
+        b();
+    }
+    catch (Error)
+    {
+        c();
+    }
+    finally
+    {
+        d();
+    }
+    scope (exit)
+        close();
+    scope (failure)
+    {
+        log();
+    }
+    with (s)
+    {
+        x = 1;
+    }
+    synchronized (m)
+    {
+        a();
+    }
+    synchronized
+    {
+        b();
+    }
+}
+
+== should format static and conditional statements ==
+void f(){
+static if(is(T==int)){a();}else static if(b){c();}else{d();}
+static foreach(i;0..3){use(i);}
+static assert(T.sizeof==4,"size");
+version(Windows)a();else version(Posix)b();
+debug writeln("debug");
+debug(trace){log();}
+}
+
+[expect]
+void f()
+{
+    static if (is(T == int))
+    {
+        a();
+    }
+    else static if (b)
+    {
+        c();
+    }
+    else
+    {
+        d();
+    }
+    static foreach (i; 0 .. 3)
+    {
+        use(i);
+    }
+    static assert(T.sizeof == 4, "size");
+    version (Windows)
+        a();
+    else version (Posix)
+        b();
+    debug
+        writeln("debug");
+    debug (trace)
+    {
+        log();
+    }
+}
+
+== should keep the line of conditional declarations ==
+version (ARM) version = ARM_Any;
+version (OSX)
+version = Darwin;
+else version (iOS)
+version = Darwin;
+version(unittest) import std.stdio;
+static if (x) enum y = 1; else enum y = 2;
+version (Windows):
+int windowsOnly;
+
+[expect]
+version (ARM) version = ARM_Any;
+version (OSX)
+    version = Darwin;
+else version (iOS)
+    version = Darwin;
+version (unittest) import std.stdio;
+static if (x) enum y = 1;
+else enum y = 2;
+version (Windows):
+int windowsOnly;
+
+== should format nested functions and declarations in functions ==
+void f(){
+int g(int x){return x;}
+struct S{int a;}
+import std.stdio;
+enum n=3;
+alias I=int;
+auto s=S(1);
+}
+
+[expect]
+void f()
+{
+    int g(int x)
+    {
+        return x;
+    }
+    struct S
+    {
+        int a;
+    }
+    import std.stdio;
+    enum n = 3;
+    alias I = int;
+    auto s = S(1);
+}
+
+== should keep asm statements as they are, moved with their first line ==
+void f(){
+asm pure nothrow{
+    mov EAX, 1;
+      ret;
+}
+}
+
+[expect]
+void f()
+{
+    asm pure nothrow{
+        mov EAX, 1;
+          ret;
+    }
+}

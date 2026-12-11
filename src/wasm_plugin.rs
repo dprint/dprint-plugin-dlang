@@ -1,0 +1,79 @@
+use super::configuration::Configuration;
+use super::configuration::resolve_config;
+
+use dprint_core::configuration::ConfigKeyMap;
+use dprint_core::configuration::GlobalConfiguration;
+use dprint_core::generate_plugin_code;
+use dprint_core::plugins::CheckConfigUpdatesMessage;
+use dprint_core::plugins::ConfigChange;
+use dprint_core::plugins::FileMatchingInfo;
+use dprint_core::plugins::FormatError as CoreFormatError;
+use dprint_core::plugins::FormatResult;
+use dprint_core::plugins::PluginInfo;
+use dprint_core::plugins::PluginResolveConfigurationResult;
+use dprint_core::plugins::SyncFormatRequest;
+use dprint_core::plugins::SyncHostFormatRequest;
+use dprint_core::plugins::SyncPluginHandler;
+use dprint_core::plugins::format_file_bytes_as_text;
+
+struct DlangPluginHandler;
+
+impl SyncPluginHandler<Configuration> for DlangPluginHandler {
+  fn resolve_config(
+    &mut self,
+    config: ConfigKeyMap,
+    global_config: &GlobalConfiguration,
+  ) -> PluginResolveConfigurationResult<Configuration> {
+    let result = resolve_config(config, global_config);
+    PluginResolveConfigurationResult {
+      config: result.config,
+      diagnostics: result.diagnostics,
+      file_matching: FileMatchingInfo {
+        file_extensions: vec!["d".to_string(), "di".to_string()],
+        file_names: vec![],
+        additive: false,
+      },
+    }
+  }
+
+  fn check_config_updates(&self, _message: CheckConfigUpdatesMessage) -> Result<Vec<ConfigChange>, CoreFormatError> {
+    Ok(Vec::new())
+  }
+
+  fn plugin_info(&mut self) -> PluginInfo {
+    let version = env!("CARGO_PKG_VERSION").to_string();
+    PluginInfo {
+      name: env!("CARGO_PKG_NAME").to_string(),
+      version: version.clone(),
+      config_key: "dlang".to_string(),
+      help_url: "https://dprint.dev/plugins/dlang".to_string(),
+      config_schema_url: format!(
+        "https://plugins.dprint.dev/dprint/dprint-plugin-dlang/{}/schema.json",
+        version
+      ),
+      update_url: Some("https://plugins.dprint.dev/dprint/dprint-plugin-dlang/latest.json".to_string()),
+      supports_range_formatting: false,
+      skip_stable_format: false,
+    }
+  }
+
+  fn license_text(&mut self) -> String {
+    include_str!("../LICENSE").to_string()
+  }
+
+  fn format(
+    &mut self,
+    request: SyncFormatRequest<Configuration>,
+    _format_with_host: impl FnMut(SyncHostFormatRequest) -> FormatResult,
+  ) -> FormatResult {
+    if request.range.is_some() {
+      return Ok(None); // range formatting not implemented
+    }
+
+    format_file_bytes_as_text(request.file_bytes, None, |text, _| {
+      super::format_text(request.file_path, &text, request.config).map_err(CoreFormatError::new)
+    })
+  }
+}
+
+generate_plugin_code!(DlangPluginHandler, DlangPluginHandler);

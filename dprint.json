@@ -1,0 +1,20 @@
+{
+  "rustfmt": {
+    "max_width": 120,
+    "tab_spaces": 2,
+    "edition": "2024",
+    "imports_granularity": "item"
+  },
+  "excludes": [
+    "**/node_modules",
+    "**/*-lock.json",
+    "**/target"
+  ],
+  "plugins": [
+    "npm:@dprint/typescript@0.96.1",
+    "npm:@dprint/json@0.23.0",
+    "npm:@dprint/markdown@0.22.1",
+    "npm:@dprint/toml@0.8.0",
+    "npm:@dprint/rustfmt@0.7.1"
+  ]
+}

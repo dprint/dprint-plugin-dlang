@@ -1,0 +1,23 @@
+~~ lineWidth: 80 ~~
+== should break inside the outer list before inner ones ==
+auto result = someFunction(firstArgument, inner(alpha, beta, gamma), anotherArgument(delta, epsilon, zeta, eta));
+
+[expect]
+auto result = someFunction(firstArgument, inner(alpha, beta, gamma),
+    anotherArgument(delta, epsilon, zeta, eta));
+
+== should break between template parameters and parameters ==
+auto levenshteinDistance(alias equals = (a, b) => a == b, Range1, Range2)(Range1 s, Range2 t) { }
+
+[expect]
+auto levenshteinDistance(alias equals = (a, b) => a == b, Range1, Range2)
+    (Range1 s, Range2 t)
+{
+}
+
+== should break between declarators before inside them ==
+enum bool allSameType = isSomeVeryLongCondition!(T, U, V, W), bidirectional = isAnotherLongCondition!(R1, R2, R3, R4);
+
+[expect]
+enum bool allSameType = isSomeVeryLongCondition!(T, U, V, W),
+    bidirectional = isAnotherLongCondition!(R1, R2, R3, R4);

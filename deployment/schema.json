@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-dlang/0.0.0/schema.json",
+  "type": "object",
+  "x-playground": {
+    "input": [
+      "module app;",
+      "import std.stdio, std.algorithm : map, filter;",
+      "",
+      "/// A point in two dimensions.",
+      "struct Point(T) if (is(T : real)) {",
+      "    T x, y;",
+      "    T distanceTo(Point other) const @safe pure nothrow { import std.math : sqrt; return sqrt((x-other.x)^^2+(y-other.y)^^2); }",
+      "}",
+      "",
+      "enum Color { red, green, blue }",
+      "",
+      "void main(string[] args){",
+      "    auto squares=[1,2,3,4,5].map!(x=>x*x).filter!(x=>x>4);",
+      "    foreach(i,s;squares) writeln(i,\": \",s);",
+      "    switch(args.length){",
+      "        case 1: writeln(\"no arguments\"); break;",
+      "        default: writeln(cast(int)args.length-1,\" arguments\");",
+      "    }",
+      "    if(args.length>1){writeln(args[1]);}else{writeln(\"done\");}",
+      "}"
+    ]
+  },
+  "properties": {
+    "lineWidth": {
+      "description": "The width of a line the printer will try to stay under. Note that the printer may exceed this width in certain cases.",
+      "default": 120,
+      "type": "number"
+    },
+    "useTabs": {
+      "description": "Whether to use tabs (true) or spaces (false).",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "void run() {",
+          "start();",
+          "}"
+        ]
+      }
+    },
+    "indentWidth": {
+      "description": "The number of characters for an indent.",
+      "default": 4,
+      "type": "number"
+    },
+    "newLineKind": {
+      "description": "The kind of newline to use.",
+      "type": "string",
+      "default": "lf",
+      "oneOf": [
+        {
+          "const": "auto",
+          "description": "For each file, uses the newline kind found at the end of the last line."
+        },
+        {
+          "const": "crlf",
+          "description": "Uses carriage return, line feed."
+        },
+        {
+          "const": "lf",
+          "description": "Uses line feed."
+        },
+        {
+          "const": "system",
+          "description": "Uses the system standard (ex. crlf on Windows)."
+        }
+      ]
+    },
+    "braceStyle": {
+      "description": "Where the opening brace of a block goes.",
+      "type": "string",
+      "default": "allman",
+      "oneOf": [
+        {
+          "const": "allman",
+          "description": "On its own line, which is the style of the D style guide and Phobos."
+        },
+        {
+          "const": "otbs",
+          "description": "At the end of the line before it, with `else`, `catch` and `finally` on the same line as the closing brace before them."
+        },
+        {
+          "const": "stroustrup",
+          "description": "At the end of the line before it, with `else`, `catch` and `finally` on the line after the closing brace before them."
+        }
+      ],
+      "x-example": {
+        "input": [
+          "void check(int x) {",
+          "if (x > 0) { accept(x); } else { reject(x); }",
+          "}"
+        ]
+      }
+    },
+    "indentCaseLabels": {
+      "description": "Whether to indent `case` and `default` labels from their `switch`, rather than line them up with it.",
+      "default": false,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "void f(int x) {",
+          "switch (x) {",
+          "case 1: run(); break;",
+          "default: break;",
+          "}",
+          "}"
+        ]
+      }
+    },
+    "spaceAfterCast": {
+      "description": "Whether to put a space after a cast (ex. `cast(int) x`).",
+      "default": true,
+      "type": "boolean",
+      "x-example": {
+        "input": [
+          "auto n = cast(int) x;"
+        ]
+      }
+    }
+  }
+}

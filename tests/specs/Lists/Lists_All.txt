@@ -1,0 +1,49 @@
+== should keep a short array on one line ==
+auto a = [ 1,2,3 ];
+
+[expect]
+auto a = [1, 2, 3];
+
+== should keep the line breaks of an array written on several lines ==
+immutable int[] table = [
+    1, 2, 3,
+    4, 5, 6,
+    7, 8, 9 ];
+
+[expect]
+immutable int[] table = [
+    1, 2, 3,
+    4, 5, 6,
+    7, 8, 9
+];
+
+== should keep the line breaks of struct initializers ==
+S s = {a: 1, b: 2};
+S t = {
+    a: 1,
+    b: 2
+};
+
+[expect]
+S s = {a: 1, b: 2};
+S t = {
+    a: 1,
+    b: 2
+};
+
+== should put arguments written on several lines on their own lines ==
+auto x = call(
+    first,
+    second, third);
+
+[expect]
+auto x = call(
+    first,
+    second, third
+);
+
+== should wrap long arrays written on one line ==
+auto a = [100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000];
+
+[expect]
+auto a = [100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000];

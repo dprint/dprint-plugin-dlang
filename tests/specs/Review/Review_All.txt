@@ -1,0 +1,205 @@
+== should space pointer to array types as types ==
+alias A = Foo!(int*[]);
+enum b = is(T == int*[]);
+enum c = isArray!(void*[2]);
+enum d = (int*[]).sizeof;
+static if (is(T* V : V*)) {}
+auto x = a * [1, 2];
+auto p = new int*(q);
+alias F = int*();
+
+[expect]
+alias A = Foo!(int*[]);
+enum b = is(T == int*[]);
+enum c = isArray!(void*[2]);
+enum d = (int*[]).sizeof;
+static if (is(T* V : V*))
+{
+}
+auto x = a * [1, 2];
+auto p = new int*(q);
+alias F = int*();
+
+== should treat this(...) in a function as a call ==
+class C { this(int x) { this(w * h); super(x, a * b); } }
+
+[expect]
+class C
+{
+    this(int x)
+    {
+        this(w * h);
+        super(x, a * b);
+    }
+}
+
+== should keep a case after a label lined up with the switch ==
+void f() { switch (x) { case 1: goto case; L: case 2: bar(); break; default: } }
+
+[expect]
+void f()
+{
+    switch (x)
+    {
+    case 1:
+        goto case;
+        L:
+    case 2:
+        bar();
+        break;
+    default:
+    }
+}
+
+== should keep the newline after an inline block comment ==
+void f() { /* c */ x(); y(); }
+struct S { /* c */ int a; }
+enum E { a, /* bee */ b, c }
+void g() { x = 1; /* c */ y = 2; }
+
+[expect]
+void f()
+{ /* c */
+    x();
+    y();
+}
+struct S
+{ /* c */
+    int a;
+}
+enum E
+{
+    a, /* bee */
+    b,
+    c
+}
+void g()
+{
+    x = 1; /* c */
+    y = 2;
+}
+
+== should keep a list multi-line when a comment follows its bracket ==
+auto z = [ // c
+    1,
+    2,
+];
+
+[expect]
+auto z = [ // c
+    1,
+    2,
+];
+
+== should keep blank lines between list elements but not before a closing brace ==
+auto v = [
+    1: "a",
+
+    2: "b",
+];
+void g() { x(); // c
+
+}
+
+[expect]
+auto v = [
+    1: "a",
+
+    2: "b",
+];
+void g()
+{
+    x(); // c
+}
+
+== should keep the indentation of a case after dprint-ignore ==
+void f() { switch (x) {
+// dprint-ignore
+case 1:
+    foo(  1 );
+    break;
+case 2: break; } }
+
+[expect]
+void f()
+{
+    switch (x)
+    {
+    // dprint-ignore
+    case 1:
+    foo(  1 );
+    break;
+    case 2:
+        break;
+    }
+}
+
+== should reindent multi-line block comments indented with tabs ==
+void f()
+{
+		/* c
+		 * d */
+		x();
+}
+
+[expect]
+void f()
+{
+    /* c
+     * d */
+    x();
+}
+
+== should keep the indentation of asm blocks joined onto a label or after a comment ==
+void f()
+{
+    L:
+    asm
+    {
+        ret;
+    }
+    /* x */ asm
+    {
+                mov EAX, 1;
+    }
+    switch (x)
+    {
+    case 1: asm
+    {
+        ret;
+    }
+    default:
+    }
+}
+
+[expect]
+void f()
+{
+    L: asm
+    {
+        ret;
+    }
+    /* x */ asm
+    {
+                mov EAX, 1;
+    }
+    switch (x)
+    {
+    case 1:
+        asm
+        {
+            ret;
+        }
+    default:
+    }
+}
+
+== should keep the space between a number and a member that would merge ==
+auto x = 12. .foo;
+auto y = 1 ./**/foo;
+auto z = 40.minutes;
+
+[expect]
+auto x = 12. .foo;
+auto y = 1 ./**/foo;
+auto z = 40.minutes;

@@ -1,0 +1,48 @@
+~~ lineWidth: 30 ~~
+== should indent wrapped lines of contracts, do-while conditions and catches ==
+T foo(T)(T x)
+in (x > 0 && somethingElseVeryLong(x), "message here")
+{ return x; }
+void f() { do { x(); } while (aaaaaaaaaa && bbbbbbbbbbb && cccccccccc);
+  try { x(); } catch (SomeVeryLongExceptionName!(TemplateArgument, Other) e) { } }
+
+[expect]
+T foo(T)(T x)
+in (x > 0
+    && somethingElseVeryLong(x),
+    "message here")
+{
+    return x;
+}
+void f()
+{
+    do
+    {
+        x();
+    }
+    while (aaaaaaaaaa
+        && bbbbbbbbbbb
+        && cccccccccc);
+    try
+    {
+        x();
+    }
+    catch (SomeVeryLongExceptionName!(TemplateArgument,
+        Other) e)
+    {
+    }
+}
+
+== should indent wrapped lines of multi-line list elements ==
+auto x = [
+    someLongFunction(aaaa, bbbb) + otherThing,
+    second && third || fourth && fifth,
+];
+
+[expect]
+auto x = [
+    someLongFunction(aaaa,
+        bbbb) + otherThing,
+    second && third
+        || fourth && fifth,
+];

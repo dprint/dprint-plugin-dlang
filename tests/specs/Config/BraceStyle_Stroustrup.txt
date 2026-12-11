@@ -1,0 +1,22 @@
+~~ braceStyle: stroustrup ~~
+== should put braces on the same line and else on its own line ==
+void f() {
+if (a) { b(); } else { c(); }
+try { a(); } catch (Exception e) { b(); }
+}
+
+[expect]
+void f() {
+    if (a) {
+        b();
+    }
+    else {
+        c();
+    }
+    try {
+        a();
+    }
+    catch (Exception e) {
+        b();
+    }
+}

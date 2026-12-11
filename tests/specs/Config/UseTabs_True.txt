@@ -1,0 +1,12 @@
+~~ useTabs: true ~~
+== should indent with tabs ==
+void f() { if (a) { b(); } }
+
+[expect]
+void f()
+{
+	if (a)
+	{
+		b();
+	}
+}

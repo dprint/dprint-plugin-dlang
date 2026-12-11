@@ -1,0 +1,258 @@
+== should format a module declaration and imports ==
+module  a.b ;
+import std.stdio,std.algorithm:map,filter;
+static import core.stdc.stdlib;
+import io = std.stdio;
+
+[expect]
+module a.b;
+import std.stdio, std.algorithm : map, filter;
+static import core.stdc.stdlib;
+import io = std.stdio;
+
+== should wrap long import lists ==
+import std.range.primitives : back, ElementEncodingType, ElementType, empty, front, hasLength, hasSlicing, isForwardRange;
+
+[expect]
+import std.range.primitives : back, ElementEncodingType, ElementType, empty, front, hasLength, hasSlicing,
+    isForwardRange;
+
+== should format variables ==
+int x=1,y;
+auto z=x+y;
+immutable string[] names=["a","b"];
+__gshared int* p;
+int[string] map;
+const(char)[] chars;
+int function(int) fp;
+void delegate() dg;
+
+[expect]
+int x = 1, y;
+auto z = x + y;
+immutable string[] names = ["a", "b"];
+__gshared int* p;
+int[string] map;
+const(char)[] chars;
+int function(int) fp;
+void delegate() dg;
+
+== should format functions ==
+int add(int a,int b){return a+b;}
+void nothing(){}
+auto twice(T)(T x)@safe pure nothrow{return x*2;}
+int square(int x)=>x*x;
+void declared(int x);
+
+[expect]
+int add(int a, int b)
+{
+    return a + b;
+}
+void nothing()
+{
+}
+auto twice(T)(T x) @safe pure nothrow
+{
+    return x * 2;
+}
+int square(int x) => x * x;
+void declared(int x);
+
+== should put template constraints on their own line ==
+void process(R)(R range) if (isInputRange!R && is(ElementType!R : int)) { }
+struct Box(T) if (is(T == class)) { T value; }
+
+[expect]
+void process(R)(R range)
+if (isInputRange!R && is(ElementType!R : int))
+{
+}
+struct Box(T)
+if (is(T == class))
+{
+    T value;
+}
+
+== should format contracts ==
+int divide(int a, int b) in (b != 0, "no zero") out (r; r <= a) do { return a / b; }
+void old(int x) in { assert(x > 0); } out { } body { }
+
+[expect]
+int divide(int a, int b)
+in (b != 0, "no zero")
+out (r; r <= a)
+do
+{
+    return a / b;
+}
+void old(int x)
+in
+{
+    assert(x > 0);
+}
+out
+{
+}
+body
+{
+}
+
+== should format aggregates ==
+class A:B,I{this(int x){this.x=x;}~this(){} int x;}
+interface I{void run();}
+union U{int i;float f;}
+struct Empty{}
+struct Forward;
+
+[expect]
+class A : B, I
+{
+    this(int x)
+    {
+        this.x = x;
+    }
+    ~this()
+    {
+    }
+    int x;
+}
+interface I
+{
+    void run();
+}
+union U
+{
+    int i;
+    float f;
+}
+struct Empty
+{
+}
+struct Forward;
+
+== should outdent attribute labels in aggregates ==
+class C {
+public:
+int a;
+    private:
+int b;
+}
+
+[expect]
+class C
+{
+public:
+    int a;
+private:
+    int b;
+}
+
+== should format attribute blocks ==
+private { int a; }
+@safe:
+extern(C) int printf(const char* fmt, ...);
+extern (C++, ns) void f();
+@property @nogc int value() const;
+@("uda") void g();
+deprecated("use h") void old();
+
+[expect]
+private
+{
+    int a;
+}
+@safe:
+extern (C) int printf(const char* fmt, ...);
+extern (C++, ns) void f();
+@property @nogc int value() const;
+@("uda") void g();
+deprecated("use h") void old();
+
+== should format enums ==
+enum Color{red,green=2,blue,}
+enum{a=1,b}
+enum Small:ubyte{x}
+enum size=10;
+enum int typed=5;
+enum isInt(T)=is(T==int);
+enum bool isLong(T)=is(T==long);
+
+[expect]
+enum Color
+{
+    red,
+    green = 2,
+    blue,
+}
+enum
+{
+    a = 1,
+    b
+}
+enum Small : ubyte
+{
+    x
+}
+enum size = 10;
+enum int typed = 5;
+enum isInt(T) = is(T == int);
+enum bool isLong(T) = is(T == long);
+
+== should format aliases ==
+alias Int=int;
+alias Fn=int function(int);
+alias Pred=(a,b)=>a<b;
+alias T this;
+alias int OldInt;
+alias A=B,C=D;
+
+[expect]
+alias Int = int;
+alias Fn = int function(int);
+alias Pred = (a, b) => a < b;
+alias T this;
+alias int OldInt;
+alias A = B, C = D;
+
+== should format templates and mixins ==
+template Foo(T,alias pred,int n=3,Args...){alias Foo=T;}
+mixin template M(){int x;}
+mixin M;
+mixin M!int m;
+mixin("int y;");
+
+[expect]
+template Foo(T, alias pred, int n = 3, Args...)
+{
+    alias Foo = T;
+}
+mixin template M()
+{
+    int x;
+}
+mixin M;
+mixin M!int m;
+mixin("int y;");
+
+== should format unittests and invariants ==
+unittest{assert(1==1);}
+@safe unittest{}
+class C{invariant{assert(true);}invariant(x>0);}
+
+[expect]
+unittest
+{
+    assert(1 == 1);
+}
+@safe unittest
+{
+}
+class C
+{
+    invariant
+    {
+        assert(true);
+    }
+    invariant(x > 0);
+}

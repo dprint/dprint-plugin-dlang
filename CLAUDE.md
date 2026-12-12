@@ -70,4 +70,4 @@ Not every `.d` file is D: DTrace scripts and make dependency files use the exten
 ## Releases
 
 - Manual: trigger the `release` workflow with patch/minor
-- On tag push: CI creates a GitHub release with `plugin.wasm`, and `publish_npm` publishes to npm
+- On tag push: CI creates a GitHub release with `plugin.wasm`, and `publish` publishes the crate to crates.io (trusted publishing) and the Wasm to npm

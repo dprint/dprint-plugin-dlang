@@ -4,7 +4,7 @@
 
 [D](https://dlang.org) formatting plugin for [dprint](https://github.com/dprint/dprint).
 
-It formats D (`.d` and `.di`) files in the style of the [D style guide](https://dlang.org/dstyle.html) and Phobos by default, with its own parser, so nothing needs to be installed.
+It formats D (`.d` and `.di`) files in the style of the [D style guide](https://dlang.org/dstyle.html) and Phobos by default.
 
 ## Install
 
@@ -44,7 +44,7 @@ To add configuration, specify a `"dlang"` key in your dprint.json:
 
 The defaults of `lineWidth`, `indentWidth`, `useTabs` and `newLineKind` are the D style guide's rather than dprint's, but the global configuration still applies when it's set.
 
-## Behavior
+## Behaviour
 
 - Formatting only ever changes the whitespace between tokens. The output is checked against the input before it's returned, and a file is left as it is with an error if anything else would change.
 - A declaration or statement the parser doesn't understand is left exactly as it is, and the rest of the file is formatted. `asm` blocks are always left as they are.

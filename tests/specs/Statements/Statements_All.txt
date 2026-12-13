@@ -107,6 +107,46 @@ void f()
     }
 }
 
+== should end the statements of a case that's the body of a conditional at its else ==
+void f(){
+switch(x){
+foreach(e;members){
+static if(e=="a")
+case E.a:assert(false);
+else
+mixin("case E."~e~": return;");
+}
+version(A)case 1:a();break;
+else case 2:b();break;
+default:
+}
+}
+
+[expect]
+void f()
+{
+    switch (x)
+    {
+        foreach (e; members)
+        {
+            static if (e == "a")
+            case E.a:
+                assert(false);
+            else
+                mixin("case E." ~ e ~ ": return;");
+        }
+        version (A)
+        case 1:
+            a();
+            break;
+        else
+        case 2:
+            b();
+            break;
+    default:
+    }
+}
+
 == should format jumps and labels ==
 void f(){
 outer:foreach(x;xs){foreach(y;ys){if(y)continue outer;break outer;}}

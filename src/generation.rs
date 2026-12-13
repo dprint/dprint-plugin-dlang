@@ -201,10 +201,12 @@ impl<'a> Generator<'a> {
           } else {
             after_else = false;
           }
+          last_was_paren_list = false;
           self.tok(*i);
         }
         Elem::Node(c) => {
-          // the parameters after template parameters can go on the next line
+          // the parameters after template parameters can go on the next line, but not a list after
+          // a name (ex. the arguments of `b` in `a(x).b(y)`, or of an attribute after parameters)
           if c.kind == Kind::ParenList && last_was_paren_list {
             self.break_before = true;
           }

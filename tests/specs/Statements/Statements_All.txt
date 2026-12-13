@@ -147,6 +147,40 @@ void f()
     }
 }
 
+== should keep the else of an if in a case, and end a case that's the body of an if at its else ==
+void f(){
+switch(x){
+case 1:if(y)a();else b();break;
+case 2:
+if(c)case 3:d();
+else e();
+break;
+default:
+}
+}
+
+[expect]
+void f()
+{
+    switch (x)
+    {
+    case 1:
+        if (y)
+            a();
+        else
+            b();
+        break;
+    case 2:
+        if (c)
+        case 3:
+            d();
+        else
+            e();
+        break;
+    default:
+    }
+}
+
 == should format jumps and labels ==
 void f(){
 outer:foreach(x;xs){foreach(y;ys){if(y)continue outer;break outer;}}

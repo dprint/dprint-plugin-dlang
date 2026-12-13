@@ -756,7 +756,10 @@ impl<'a> Generator<'a> {
       return !(is_callee(p) || matches!(prev_role, Role::TemplateArg | Role::TypeSuffix));
     }
     if nt == Id::LBracket {
-      return !(is_callee(p) || matches!(p.kind, TokenKind::String | TokenKind::Char));
+      // an index after a template instance with one argument has no space either (ex. `get!1[0]`)
+      return !(is_callee(p)
+        || matches!(p.kind, TokenKind::String | TokenKind::Char)
+        || prev_role == Role::TemplateArg);
     }
     true
   }
@@ -985,6 +988,10 @@ fn is_no_space_before_paren_keyword(id: Id) -> bool {
       | Id::Creal
       | Id::Void
       | Id::DunderFile
+      | Id::DunderFileFullPath
+      | Id::DunderModule
       | Id::DunderLine
+      | Id::DunderFunction
+      | Id::DunderPrettyFunction
   )
 }

@@ -1840,43 +1840,56 @@ impl<'t, 'b> Parser<'t, 'b> {
 
   fn binary(&mut self, min_prec: u8) -> PResult<Node<'b>> {
     let mut left = self.unary()?;
-    loop {
-      let (prec, is_not) = match self.id(0) {
-        Id::PipePipe => (1, false),
-        Id::AmpAmp => (2, false),
-        Id::Pipe => (3, false),
-        Id::Caret => (4, false),
-        Id::Amp => (5, false),
-        Id::Equal | Id::NotEqual | Id::Less | Id::LessEqual | Id::Greater | Id::GreaterEqual | Id::In | Id::Is => {
-          (6, false)
-        }
-        Id::Bang if matches!(self.id(1), Id::Is | Id::In) => (6, true),
-        Id::ShiftLeft | Id::ShiftRight | Id::UnsignedShiftRight => (7, false),
-        Id::Plus | Id::Minus | Id::Tilde => (8, false),
-        Id::Star | Id::Slash | Id::Percent => (9, false),
-        _ => break,
-      };
-      if prec < min_prec {
-        break;
-      }
+    while let Some((prec, mut is_not)) = self.binary_operator()
+      && prec >= min_prec
+    {
+      // the operands of operators of the same precedence are the children of one node rather than
+      // nested, so a long chain (ex. a concatenation of thousands of strings) doesn't make a tree
+      // so deep that generating it runs out of stack
       let mut c = self.children_with(Elem::Node(left));
-      if is_not {
-        self.bump(&mut c, Role::NotBinary);
-        self.bump(&mut c, Role::Binary);
-      } else {
-        // long conditions and concatenations break before these
-        let role = if matches!(self.id(0), Id::PipePipe | Id::AmpAmp | Id::Tilde | Id::Plus | Id::Minus) {
-          Role::BinaryBreak
+      loop {
+        if is_not {
+          self.bump(&mut c, Role::NotBinary);
+          self.bump(&mut c, Role::Binary);
         } else {
-          Role::Binary
-        };
-        self.bump(&mut c, role);
+          // long conditions and concatenations break before these
+          let role = if matches!(self.id(0), Id::PipePipe | Id::AmpAmp | Id::Tilde | Id::Plus | Id::Minus) {
+            Role::BinaryBreak
+          } else {
+            Role::Binary
+          };
+          self.bump(&mut c, role);
+        }
+        let right = self.binary(prec + 1)?;
+        c.push(Elem::Node(right));
+        match self.binary_operator() {
+          Some((next_prec, next_is_not)) if next_prec == prec => is_not = next_is_not,
+          _ => break,
+        }
       }
-      let right = self.binary(prec + 1)?;
-      c.push(Elem::Node(right));
       left = self.node(Kind::Binary, c);
     }
     Ok(left)
+  }
+
+  /// The precedence of the binary operator at the current token, and whether it's `!is` or `!in`.
+  fn binary_operator(&self) -> Option<(u8, bool)> {
+    let operator = match self.id(0) {
+      Id::PipePipe => (1, false),
+      Id::AmpAmp => (2, false),
+      Id::Pipe => (3, false),
+      Id::Caret => (4, false),
+      Id::Amp => (5, false),
+      Id::Equal | Id::NotEqual | Id::Less | Id::LessEqual | Id::Greater | Id::GreaterEqual | Id::In | Id::Is => {
+        (6, false)
+      }
+      Id::Bang if matches!(self.id(1), Id::Is | Id::In) => (6, true),
+      Id::ShiftLeft | Id::ShiftRight | Id::UnsignedShiftRight => (7, false),
+      Id::Plus | Id::Minus | Id::Tilde => (8, false),
+      Id::Star | Id::Slash | Id::Percent => (9, false),
+      _ => return None,
+    };
+    Some(operator)
   }
 
   fn unary(&mut self) -> PResult<Node<'b>> {

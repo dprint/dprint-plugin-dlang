@@ -140,6 +140,33 @@ fn should_not_overflow_the_stack_on_deeply_nested_code() {
   }
 }
 
+/// A long chain of binary operators isn't deeply nested code, so it's formatted rather than left as
+/// it is, without running out of stack.
+#[test]
+fn should_not_overflow_the_stack_on_long_operator_chains() {
+  // the operands are written without spaces, so the output shows the chain was formatted, and the
+  // chains of operators that long lines break before are wrapped
+  for (operand, formatted_operand, wraps) in [
+    ("\"a\"~", "\"a\" ~ ", true),
+    ("a||", "a || ", true),
+    ("a*b+", "a * b + ", true),
+    ("a==", "a == ", false),
+    ("a  !is  ", "a !is ", false),
+  ] {
+    let text = format!("enum x = {}a;\nint  y;\n", operand.repeat(20000));
+    let formatted = format(&text).unwrap();
+    assert!(
+      formatted.starts_with(&format!("enum x = {}", formatted_operand.repeat(5))),
+      "{operand}"
+    );
+    assert!(formatted.ends_with("a;\nint y;\n"), "{operand}");
+    if wraps {
+      assert!(formatted.lines().count() > 100, "{operand}");
+    }
+    assert_eq!(format(&formatted), None, "{operand}");
+  }
+}
+
 #[test]
 fn should_format_twice_without_changes() {
   let text = "module a;\nimport std.stdio;\n\nvoid main()\n{\n    writeln(\"hi\");\n}\n";

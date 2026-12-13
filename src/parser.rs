@@ -1417,7 +1417,13 @@ impl<'t, 'b> Parser<'t, 'b> {
       c.push(Elem::Node(e));
       self.expect_role(&mut c, Id::Colon, Role::ColonTight)?;
     }
-    while !(self.eof() || self.at(Id::RBrace) || self.at(Id::Case) || (self.at(Id::Default) && self.id(1) == Id::Colon))
+    // an `else` can't start a statement, so it ends the statements of a case that's the body of an
+    // `if`, `static if`, `version` or `debug` (ex. `static if (x) case 1: a(); else ...`)
+    while !(self.eof()
+      || self.at(Id::RBrace)
+      || self.at(Id::Case)
+      || (self.at(Id::Default) && self.id(1) == Id::Colon)
+      || self.at(Id::Else))
     {
       c.push(Elem::Node(self.stmt_or_island()));
     }

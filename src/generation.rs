@@ -742,6 +742,11 @@ impl<'a> Generator<'a> {
     if pt == Id::Comma || prev_role == Role::ColonTight {
       return true;
     }
+    // a `.` that starts a name at module scope keeps the space before it, or it would read as a
+    // member of the word before it (ex. `return .foo;` or `out .string s`)
+    if next_role == Role::ModuleDot {
+      return true;
+    }
     if pt == Id::Dot || nt == Id::Dot || nt == Id::Ellipsis || pt == Id::At {
       return false;
     }

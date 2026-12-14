@@ -8,12 +8,46 @@ auto result = someFunction(firstArgument, inner(alpha, beta, gamma),
 
 == should break between template parameters and parameters ==
 auto levenshteinDistance(alias equals = (a, b) => a == b, Range1, Range2)(Range1 s, Range2 t) { }
+struct S { this(SomeTemplateParameter, AnotherTemplateParameter)(SomeTemplateParameter first, int x) { } }
 
 [expect]
 auto levenshteinDistance(alias equals = (a, b) => a == b, Range1, Range2)
     (Range1 s, Range2 t)
 {
 }
+struct S
+{
+    this(SomeTemplateParameter, AnotherTemplateParameter)
+        (SomeTemplateParameter first, int x)
+    {
+    }
+}
+
+== should break inside a list after a name rather than before it, even when the line is then too long ==
+auto sources = chain(settings.sourceFiles, settings.importFiles).filter!(f => isSource(f)).array;
+auto other = someObject.firstMethod(firstArgument).secondMethodName(secondArgument, x);
+pragma(mangle, "someMangledName_" ~ T.mangleof ~ "_" ~ U.mangleof) extern (C) int someFunction(int a);
+
+[expect]
+auto sources = chain(settings.sourceFiles,
+    settings.importFiles).filter!(f => isSource(f)).array;
+auto other = someObject.firstMethod(firstArgument).secondMethodName(secondArgument,
+    x);
+pragma(mangle, "someMangledName_" ~ T.mangleof ~ "_"
+    ~ U.mangleof) extern (C) int someFunction(int a);
+
+== should break inside a list rather than between two lists in an expression ==
+auto u = obj.convert!(SomeVeryLongTemplateArgumentName, Another)(singleArgumentName);
+auto c = makeSomething(firstArgumentName, secondArgumentName)(singleLongArgument);
+auto r = indexes.filter!(i => _ptr[i])().map!(i => someFunctionName(i, another)).array();
+
+[expect]
+auto u = obj.convert!(SomeVeryLongTemplateArgumentName,
+    Another)(singleArgumentName);
+auto c = makeSomething(firstArgumentName,
+    secondArgumentName)(singleLongArgument);
+auto r = indexes.filter!(i => _ptr[i])().map!(i => someFunctionName(i,
+    another)).array();
 
 == should break between declarators before inside them ==
 enum bool allSameType = isSomeVeryLongCondition!(T, U, V, W), bidirectional = isAnotherLongCondition!(R1, R2, R3, R4);

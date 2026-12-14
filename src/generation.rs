@@ -153,7 +153,7 @@ impl<'a> Generator<'a> {
         self.newline(false);
         self.with_cont_frame(|g| g.gen_children(n));
       }
-      Kind::ArrayLit | Kind::StructInit | Kind::ParenList => self.gen_list_literal(n),
+      Kind::ArrayLit | Kind::StructInit | Kind::ParenList | Kind::TemplateParams => self.gen_list_literal(n),
       Kind::Verbatim => self.gen_verbatim(n, true),
       Kind::FnLiteral => self.gen_fn_literal(n),
       Kind::EnumBody => self.gen_enum_body(n),
@@ -187,7 +187,7 @@ impl<'a> Generator<'a> {
   fn gen_children(&mut self, n: &'a Node<'a>) {
     let mut last_body_was_block = false;
     let mut after_else = false;
-    let mut last_was_paren_list = false;
+    let mut last_was_template_params = false;
     for child in n.children {
       match child {
         Elem::Tok(i) => {
@@ -201,14 +201,16 @@ impl<'a> Generator<'a> {
           } else {
             after_else = false;
           }
+          last_was_template_params = false;
           self.tok(*i);
         }
         Elem::Node(c) => {
-          // the parameters after template parameters can go on the next line
-          if c.kind == Kind::ParenList && last_was_paren_list {
+          // the parameters right after template parameters can go on the next line, but not the
+          // arguments after a name or another list (ex. `a.b(y)` or `a.to!(T)(x)`)
+          if c.kind == Kind::ParenList && last_was_template_params {
             self.break_before = true;
           }
-          last_was_paren_list = c.kind == Kind::ParenList;
+          last_was_template_params = c.kind == Kind::TemplateParams;
           if matches!(c.kind, Kind::Body | Kind::DeclBody) {
             last_body_was_block = is_brace_body(c);
             self.gen_body(c, after_else, false);

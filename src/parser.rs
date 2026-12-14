@@ -336,13 +336,10 @@ impl<'t, 'b> Parser<'t, 'b> {
     } else if matches!(self.kind(0), Some(TokenKind::Number | TokenKind::String)) {
       self.tok(c);
     } else {
+      // the name isn't qualified, so a `.` after it starts a name at module scope, as dmd reads it
+      // (ex. `@safe .T f()`)
       self.expect_word(c)?;
       self.template_args(c)?;
-      while self.at(Id::Dot) && self.kind(1) == Some(TokenKind::Word) {
-        self.tok(c);
-        self.tok(c);
-        self.template_args(c)?;
-      }
       if self.at(Id::LParen) {
         c.push(Elem::Node(self.arg_list()?));
       }

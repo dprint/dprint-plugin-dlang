@@ -169,6 +169,31 @@ extern (C++, ns) void f();
 @("uda") void g();
 deprecated("use h") void old();
 
+== should read a dot after an attribute as the start of a name at module scope ==
+@safe .T f(){}
+@nogc .T g();
+static @property .icon icon(int i);
+@uda  .T  x ;
+@uda!int(1) .T y;
+@uda!int  .T  y;
+@a!(T)  .b  x;
+void h(@uda .T a){@safe .T z=1;}
+
+[expect]
+@safe .T f()
+{
+}
+@nogc .T g();
+static @property .icon icon(int i);
+@uda .T x;
+@uda!int(1) .T y;
+@uda!int .T y;
+@a!(T) .b x;
+void h(@uda .T a)
+{
+    @safe .T z = 1;
+}
+
 == should format enums ==
 enum Color{red,green=2,blue,}
 enum{a=1,b}

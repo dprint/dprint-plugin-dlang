@@ -69,6 +69,45 @@ auto h = f(name: 1, other: 2);
 auto i = .globalName;
 auto j = atomicOp!"+="(x, 1);
 
+== should keep the space before a dot that starts a name at module scope ==
+int f(out .string s,in .T t,scope .U u){return .g(s);}
+auto h(){return.x;}
+auto k(){switch(x){case .a:throw .e;default:return new .Foo;}}
+alias .foo bar;
+enum .string e="x";
+static .T st;
+version(X) .T v;
+mixin .Mixin!();
+auto l=f(.a,[.b],!.c,-.d,*.p,cast(int).q,x?.y:.z);
+auto m=a.b;
+
+[expect]
+int f(out .string s, in .T t, scope .U u)
+{
+    return .g(s);
+}
+auto h()
+{
+    return .x;
+}
+auto k()
+{
+    switch (x)
+    {
+    case .a:
+        throw .e;
+    default:
+        return new .Foo;
+    }
+}
+alias .foo bar;
+enum .string e = "x";
+static .T st;
+version (X) .T v;
+mixin .Mixin!();
+auto l = f(.a, [.b], !.c, -.d, *.p, cast(int) .q, x ? .y : .z);
+auto m = a.b;
+
 == should format lambdas and function literals ==
 auto a=x=>x*2;
 auto b=(x,y)=>x+y;

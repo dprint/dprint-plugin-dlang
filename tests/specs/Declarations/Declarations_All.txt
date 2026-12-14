@@ -175,6 +175,8 @@ deprecated("use h") void old();
 static @property .icon icon(int i);
 @uda  .T  x ;
 @uda!int(1) .T y;
+@uda!int  .T  y;
+@a!(T)  .b  x;
 void h(@uda .T a){@safe .T z=1;}
 
 [expect]
@@ -185,6 +187,8 @@ void h(@uda .T a){@safe .T z=1;}
 static @property .icon icon(int i);
 @uda .T x;
 @uda!int(1) .T y;
+@uda!int .T y;
+@a!(T) .b x;
 void h(@uda .T a)
 {
     @safe .T z = 1;

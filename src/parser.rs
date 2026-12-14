@@ -86,6 +86,9 @@ pub enum Kind {
   StructInit,
   /// A list in parentheses (ex. arguments, parameters or template arguments).
   ParenList,
+  /// The template parameters of a declaration, which are written like a `ParenList` (ex. the
+  /// `(T)` of `void f(T)(T x)`).
+  TemplateParams,
   /// A binary expression (ex. `a + b`).
   Binary,
   /// Something the printer prefers not to break inside of, which makes it break outside of it
@@ -1071,7 +1074,7 @@ impl<'t, 'b> Parser<'t, 'b> {
       }
     }
     self.expect(&mut c, Id::RParen)?;
-    Ok(self.node(Kind::ParenList, c))
+    Ok(self.node(Kind::TemplateParams, c))
   }
 
   fn template_param(&mut self) -> PResult<Node<'b>> {

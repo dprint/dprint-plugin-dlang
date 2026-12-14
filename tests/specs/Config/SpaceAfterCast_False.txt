@@ -1,6 +1,8 @@
 ~~ spaceAfterCast: false ~~
 == should not put a space after a cast ==
 auto x = cast(int) y;
+auto y = cast(int) .q;
 
 [expect]
 auto x = cast(int)y;
+auto y = cast(int).q;

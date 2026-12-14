@@ -52,7 +52,8 @@ pub enum Role {
   /// A token with no space on either side (ex. the `-` of `Objective-C`).
   Joined,
   /// The only template argument of a template instance without parentheses (ex. the `"+="` of
-  /// `atomicOp!"+="(x, 1)`), which a call's `(` follows without a space.
+  /// `atomicOp!"+="(x, 1)`), which a call's `(` or an index's `[` follows without a space (ex.
+  /// the `1` of `get!1[0]`).
   TemplateArg,
 }
 
